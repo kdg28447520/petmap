@@ -1471,6 +1471,15 @@
    "extraFee": "추가 요금 없음(동반 정보에 별도 기재 없음)",
    "checkedOn": "2026-11-18",
    "checkedSource": "한국관광공사 TourAPI 반려동물 동반 정보(detailPetTour2) 2026-11-18 조회"
+  },
+  "metabeach-1": {
+   "petAccess": "allowed",
+   "indoorOutdoor": "실내·실외",
+   "sizeLimit": "제한 없음",
+   "extraFee": "추가 요금 없음",
+   "largeDog": "대형견 동반 가능",
+   "checkedOn": "2026-12-16",
+   "checkedSource": "업체 제휴 안내 메일 2026-12-16 회신 · 메타비치 공식 홈페이지(metabeach.kr) 반려동물 동반 안내 대조"
   }
  }
 }

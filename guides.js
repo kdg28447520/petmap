@@ -478,7 +478,7 @@ function assertPublished(){
   return list;
  }
  const places=loadPlaces();
- if(places.length!==1389)problems.push("장소 수가 1389가 아니어서 가이드 집계를 다시 세야 합니다: "+places.length); // 2026-10-23 A안 1443→1390, 2026-10-25 중복 병합(도깨비젤라또)으로 1390→1389
+ if(places.length!==1390)problems.push("장소 수가 1390이 아니어서 가이드 집계를 다시 세야 합니다: "+places.length); // 2026-10-23 A안 1443→1390, 2026-10-25 중복 병합(도깨비젤라또)으로 1390→1389, 2026-12-16 메타비치 양양 등록으로 1389→1390
  const indexablePlacePages=[...fs.readdirSync(path.join(OUT,"place")).filter(name=>name.endsWith(".html"))].filter(name=>!fs.readFileSync(path.join(OUT,"place",name),"utf8").includes('content="noindex, follow"'));
  if(placeLocs.length!==indexablePlacePages.length)problems.push("사이트맵 장소 URL "+placeLocs.length+"/"+indexablePlacePages.length);
  const hospitals=places.filter(place=>place.category==="hospital");

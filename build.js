@@ -106,7 +106,11 @@ function loadOfficialMap() {
   for (const [id, row] of Object.entries(parsed)) {
     if (!row || typeof row.url !== "string" || !/^https?:\/\//i.test(row.url)) continue;
     const poster = path.join(ROOT, "posters", "places", id + ".webp");
-    map[id] = { url: row.url, site: String(row.site || ""), image: String(row.image || ""), poster: fs.existsSync(poster) };
+    /* photos: 대표 사진 여러 장을 쓰는 장소의 사진 목록(poster 다음 순서). 파일이 실제로 있을 때만 넣는다. */
+    const photos = (Array.isArray(row.photos) ? row.photos : [])
+      .map((item) => (typeof item === "string" ? { file: item, alt: "" } : { file: String((item && item.file) || ""), alt: String((item && item.alt) || "") }))
+      .filter((item) => /^posters\/places\/[A-Za-z0-9._-]+\.webp$/.test(item.file) && fs.existsSync(path.join(ROOT, item.file)));
+    map[id] = { url: row.url, site: String(row.site || ""), image: String(row.image || ""), poster: fs.existsSync(poster), photos };
   }
   return map;
 }
@@ -918,15 +922,24 @@ function makePlacePage(place, css, updatedAt) {
     hours ? `<div class="pd-row"><dt>${isHospital ? "진료시간" : "운영시간"}</dt><dd>${escapeHtml(hours)}</dd></div>` : "",
     source ? `<div class="pd-row"><dt>출처</dt><dd>${escapeHtml(source)}</dd></div>` : "",
   ].filter(Boolean).join("\n");
-  const officialPhoto = official && official.poster
-    ? `<figure class="pd-official"><img src="/posters/places/${encodeURIComponent(place.id)}.webp" width="480" height="270" alt="${escapeHtml(place.name)}" loading="lazy" decoding="async"><figcaption class="pd-photo-credit">이미지 출처: ${escapeHtml(official.site || "")}</figcaption></figure>`
-    : "";
+  const officialPhotos = official && Array.isArray(official.photos) ? official.photos : [];
+  let officialPhoto = "";
+  if (official && official.poster && officialPhotos.length > 1) {
+    const shots = officialPhotos.map((photo, index) => `<figure class="pd-official${index === 0 ? " pd-official--lead" : ""}"><img src="/${escapeHtml(photo.file)}" width="960" height="540" alt="${escapeHtml(photo.alt || place.name)}" loading="lazy" decoding="async"></figure>`).join("");
+    officialPhoto = `<div class="pd-gallery">${shots}</div><p class="pd-photo-credit">이미지 출처: ${escapeHtml(official.site || "")}</p>`;
+  } else if (official && official.poster) {
+    officialPhoto = `<figure class="pd-official"><img src="/posters/places/${encodeURIComponent(place.id)}.webp" width="480" height="270" alt="${escapeHtml(place.name)}" loading="lazy" decoding="async"><figcaption class="pd-photo-credit">이미지 출처: ${escapeHtml(official.site || "")}</figcaption></figure>`;
+  }
   const photoHtml = officialPhoto || (photo ? photoFigureHtml(photo, place.name) : "");
   const mapHtml = liveMapHtml(place);
   const overviewHtml = notice ? "" : (overview ? `<p class="pd-overview">${escapeHtml(overview)}</p>` : "");
   const enrich = notice ? "" : enrichmentHtml(place);
   const correction = enrich ? "" : `<p class="pd-correct">${correctionButton(place)}</p>`;
   const summary = notice ? "" : summaryHtml(place);
+  const introLines = notice ? [] : (Array.isArray(place.intro) ? place.intro.map((line) => displayValue(line)).filter(Boolean) : []);
+  const introHtml = introLines.length
+    ? `<section class="pd-intro" aria-label="매장 안내"><h2>매장 안내</h2>${introLines.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}</section>`
+    : "";
   const visitCheck = notice ? "" : visitCheckHtml(place);
   const areaContext = notice ? "" : areaContextHtml(place);
   const credit = placeCreditHtml(place, updatedAt) || creditFallbackHtml(place, updatedAt);
@@ -936,7 +949,9 @@ function makePlacePage(place, css, updatedAt) {
     : `<p class="pd-cat"><span class="dot dot--${place.category}"></span>${escapeHtml(cat.label)}${where ? " · " + escapeHtml(where) : ""}</p>`;
   const warning = notice ? "" : isHospital
     ? `<p class="pd-warn"><strong>야간·응급 진료 가능 여부는 방문 전 전화로 확인하세요.</strong></p>`
-    : `<p class="pd-warn">공공데이터에 등록된 정보 기준이라 실제 운영 현황과 다를 수 있어요. 방문 전 반려동물 동반 가능 여부를 해당 업체에 확인하세요.</p>`;
+    : place.source === "partner"
+      ? `<p class="pd-warn">업체 안내를 기준으로 정리한 정보예요. 운영 시간과 동반 조건은 바뀔 수 있으니 방문 전에 매장에 확인하세요.</p>`
+      : `<p class="pd-warn">공공데이터에 등록된 정보 기준이라 실제 운영 현황과 다를 수 있어요. 방문 전 반려동물 동반 가능 여부를 해당 업체에 확인하세요.</p>`;
   const checkedLine = badgeText
     ? `<p><b>동반 조건 ${escapeHtml(badgeText)}</b>${checkedSource ? escapeHtml(checkedSource) : ""}</p>`
     : "";
@@ -977,6 +992,7 @@ function makePlacePage(place, css, updatedAt) {
           ${photoHtml}
           ${mapHtml}
           ${summary}
+          ${introHtml}
           ${overviewHtml}
           ${rows ? `<div class="pd-info"><dl>${rows}</dl></div>` : ""}
           ${factSectionHtml(place)}
@@ -1004,7 +1020,7 @@ function makePlacePage(place, css, updatedAt) {
           </div>
           <div class="pd-card pd-source-card">
             <h2>정보 출처</h2>
-            <p><b>공공데이터 ${escapeHtml(updatedAt)}</b>${source ? escapeHtml(source) : ""}</p>
+            <p><b>${place.source === "partner" ? "업체 안내" : "공공데이터"} ${escapeHtml(updatedAt)}</b>${source ? escapeHtml(source) : ""}</p>
             ${checkedLine}
           </div>
         </aside>
@@ -1028,6 +1044,7 @@ function makePlacePage(place, css, updatedAt) {
 }
 function sourceFor(place) {
   if (place.category === "hospital") return "maruvet·vet24 24시 동물병원 목록 등재 · 2026-10 확인";
+  if (place.source === "partner") return "업체 제휴 안내 · 공식 홈페이지 대조";
   if (place.source === "kbizin") return "한국관광공사·한국문화정보원 공공데이터 · 애견동반 카페";
   if (place.source === "gocamping") return "고캠핑(gocamping.or.kr) · 반려견동반 캠핑장";
   return "한국관광공사 TourAPI · 반려동물 동반 여행 정보";
@@ -1477,6 +1494,10 @@ async function build() {
       if (!html.includes("이미지 출처: " + row.site) || !html.includes("/posters/places/" + encodeURIComponent(id) + ".webp")) throw new Error("공식 이미지 캡션이 없습니다: " + id);
       if (!fs.existsSync(path.join(OUT, "posters", "places", id + ".webp"))) throw new Error("포스터 파일이 배포물에 없습니다: " + id);
       officialImages += 1;
+    }
+    for (const photo of row.photos || []) {
+      if (!html.includes("/" + photo.file)) throw new Error("공식 사진이 페이지에 없습니다: " + id + " " + photo.file);
+      if (!fs.existsSync(path.join(OUT, photo.file))) throw new Error("공식 사진 파일이 배포물에 없습니다: " + id + " " + photo.file);
     }
   }
   log(`공식 홈페이지/블로그 ${officialPages}곳, 대표 이미지 ${officialImages}곳`);

@@ -1756,5 +1756,29 @@
     "image": "https://www.alpensia.com/images/main/noimage.jpg",
     "site": "alpensia.com",
     "poster": "posters/places/tour-951444.webp"
+  },
+  "metabeach-1": {
+    "url": "https://metabeach.kr",
+    "image": "",
+    "site": "metabeach.kr",
+    "poster": "posters/places/metabeach-1.webp",
+    "photos": [
+      {
+        "file": "posters/places/metabeach-1.webp",
+        "alt": "메타비치 양양 외관과 야외 테라스"
+      },
+      {
+        "file": "posters/places/metabeach-2.webp",
+        "alt": "반려견과 함께 앉는 실내 오션뷰 좌석"
+      },
+      {
+        "file": "posters/places/metabeach-3.webp",
+        "alt": "매장 앞 설악해수욕장 모래사장과 서핑보드"
+      },
+      {
+        "file": "posters/places/metabeach-4.webp",
+        "alt": "매장 앞 무료 주차 공간과 캠핑카·차박 차량"
+      }
+    ]
   }
 }

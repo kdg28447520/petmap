@@ -710,6 +710,17 @@
         font-weight: 600;
         line-height: 1.45;
       }
+      .pd-gallery {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 14px 0 0;
+      }
+      .pd-gallery .pd-official { margin: 0; }
+      .pd-gallery .pd-official--lead { grid-column: 1 / -1; }
+      .pd-intro { margin: 14px 0 0; }
+      .pd-intro h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 800; }
+      .pd-intro p { margin: 8px 0 0; color: var(--ink); font-size: 16px; line-height: 1.7; }
       .pd-overview {
         margin: 14px 0 0;
         color: var(--ink);
@@ -1477,10 +1488,10 @@
       </div>
     </section>
     <div class="pm-hero home-only">
-      <span class="big" id="statTotal">1,389</span>
-      <h1><span class="sr">1,389</span>곳 · 지도에 담은 동반 장소<small>17개 시·도 · 공개 자료 3곳 합계</small></h1>
+      <span class="big" id="statTotal">1,390</span>
+      <h1><span class="sr">1,390</span>곳 · 지도에 담은 동반 장소<small>17개 시·도 · 공개 자료 3곳 합계</small></h1>
     </div>
-    <p class="pm-intro home-only">댕냥이와 함께는 전국의 반려동물 동반 장소 1,389곳을 지도에 모은 안내 사이트입니다. 24시 동물병원 280곳은 급할 때 찾도록 따로 모아 뒀습니다. 공개 자료와 공식 안내로 확인한 주소와 동반 조건만 적고, 확인되지 않은 내용은 비워 둡니다. 방문 전에는 각 장소 페이지에 적힌 출처와 확인일을 함께 봐 주세요.</p>
+    <p class="pm-intro home-only">댕냥이와 함께는 전국의 반려동물 동반 장소 1,390곳을 지도에 모은 안내 사이트입니다. 24시 동물병원 280곳은 급할 때 찾도록 따로 모아 뒀습니다. 공개 자료와 공식 안내로 확인한 주소와 동반 조건만 적고, 확인되지 않은 내용은 비워 둡니다. 방문 전에는 각 장소 페이지에 적힌 출처와 확인일을 함께 봐 주세요.</p>
     <section class="pm-about home-only" aria-labelledby="pmAboutTitle">
       <h2 id="pmAboutTitle">장소 정보를 확인하는 방법</h2>
       <p>동반 장소는 한국관광공사 TourAPI의 반려동물 동반 데이터, 지자체 공개 자료, 각 시설의 공식 안내를 대조해 정리했습니다. 주소·운영 시간·동반 조건처럼 확인된 항목만 싣고, 자료가 서로 다른 경우에는 공식 안내를 기준으로 삼았습니다.</p>
@@ -1499,9 +1510,9 @@
       <button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     </form>
     <div class="chips home-only" id="chips" role="group" aria-label="장소 종류">
-      <button type="button" class="chip" data-cat="" aria-pressed="true">전체 <span class="cnt">1,389</span></button>
+      <button type="button" class="chip" data-cat="" aria-pressed="true">전체 <span class="cnt">1,390</span></button>
       <button type="button" class="chip" data-cat="stay" aria-pressed="false">숙박 <span class="cnt">353</span></button>
-      <button type="button" class="chip" data-cat="food" aria-pressed="false">식당·카페 <span class="cnt">603</span></button>
+      <button type="button" class="chip" data-cat="food" aria-pressed="false">식당·카페 <span class="cnt">604</span></button>
       <button type="button" class="chip" data-cat="park" aria-pressed="false">산책 <span class="cnt">153</span></button>
     </div>
     <p class="emg-row home-only" id="emgRow"><a href="/?type=vet">급할 때 — 24시 동물병원만 보기</a></p>
@@ -1650,7 +1661,8 @@
         var SOURCE_LABEL_HOSPITAL = "maruvet·vet24 24시 동물병원 목록 등재 · 2026-10 확인";
         var SOURCE_LABELS = {
           kbizin: "한국관광공사·한국문화정보원 공공데이터 · 애견동반 카페",
-          gocamping: "고캠핑(gocamping.or.kr) · 반려견동반 캠핑장"
+          gocamping: "고캠핑(gocamping.or.kr) · 반려견동반 캠핑장",
+          partner: "업체 제휴 안내 · 공식 홈페이지 대조"
         };
         function sourceLabel(p) {
           if (p.cat === "hospital") return SOURCE_LABEL_HOSPITAL;
@@ -1838,6 +1850,7 @@
                 verified24h: p.verified24h === true,
                 source: p.source || "",
                 homepage: cleanUrl(p.homepage),
+                intro: Array.isArray(p.intro) ? p.intro : null,
                 lat: p.lat,
                 lng: p.lng,
                 region: reg.region,
@@ -2547,9 +2560,19 @@
             ? (window.PetmapIndexRule ? PetmapIndexRule.noticeHtml(rulePlace(p)) : "")
             : (isHospital
                 ? '<p class="pd-warn">야간·응급 진료 가능 여부는 방문 전 반드시 전화로 확인하세요. 응급 상황이면 출발 전에 전화로 증상을 알리고 안내를 받으세요.</p>'
-                : '<p class="pd-warn">공공데이터에 등록된 정보 기준이라 실제 운영 현황과 다를 수 있어요. 방문 전 반려동물 동반 가능 여부를 해당 업체에 꼭 확인하세요.</p>');
+                : (p.source === "partner"
+                    ? '<p class="pd-warn">업체 안내를 기준으로 정리한 정보예요. 운영 시간과 동반 조건은 바뀔 수 있으니 방문 전에 매장에 확인하세요.</p>'
+                    : '<p class="pd-warn">공공데이터에 등록된 정보 기준이라 실제 운영 현황과 다를 수 있어요. 방문 전 반려동물 동반 가능 여부를 해당 업체에 꼭 확인하세요.</p>'));
+          var offPhotos = off && off.photos && off.photos.length ? off.photos : null;
           var photoHtml = off && off.poster
-            ? '<figure class="pd-official"><img src="/posters/places/' + encodeURIComponent(p.id) + '.webp" width="480" height="270" alt="' + esc(p.name) + '"><figcaption class="pd-photo-credit">이미지 출처: ' + esc(off.site || "") + "</figcaption></figure>"
+            ? (offPhotos && offPhotos.length > 1
+                ? '<div class="pd-gallery">' + offPhotos.map(function (ph, i) {
+                    return '<figure class="pd-official' + (i === 0 ? " pd-official--lead" : "") + '"><img src="/' + esc(ph.file) + '" width="960" height="540" alt="' + esc(ph.alt || p.name) + '"></figure>';
+                  }).join("") + '</div><p class="pd-photo-credit">이미지 출처: ' + esc(off.site || "") + "</p>"
+                : '<figure class="pd-official"><img src="/posters/places/' + encodeURIComponent(p.id) + '.webp" width="480" height="270" alt="' + esc(p.name) + '"><figcaption class="pd-photo-credit">이미지 출처: ' + esc(off.site || "") + "</figcaption></figure>")
+            : "";
+          var introHtml = p.intro && p.intro.length
+            ? '<div class="pd-intro"><h3 class="pd-sec-title">매장 안내</h3>' + p.intro.map(function (line) { return "<p>" + esc(line) + "</p>"; }).join("") + "</div>"
             : "";
           pageDetailEl.innerHTML =
             '<div class="pd-inner">' +
@@ -2559,6 +2582,7 @@
               detailBadge +
               detailWarn +
               '<div class="pd-card"><dl style="margin:0">' + rows + "</dl></div>" +
+              introHtml +
               actions +
               '<h3 class="pd-sec-title">위치</h3>' +
               '<div class="pd-map" id="miniMap"></div>' +
