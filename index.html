@@ -718,6 +718,7 @@
       }
       .pd-gallery .pd-official { margin: 0; }
       .pd-gallery .pd-official--lead { grid-column: 1 / -1; }
+      .pd-gallery .pd-official--wide { grid-column: 1 / -1; }
       .pd-intro { margin: 14px 0 0; }
       .pd-intro h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 800; }
       .pd-intro p { margin: 8px 0 0; color: var(--ink); font-size: 16px; line-height: 1.7; }
@@ -2567,7 +2568,8 @@
           var photoHtml = off && off.poster
             ? (offPhotos && offPhotos.length > 1
                 ? '<div class="pd-gallery">' + offPhotos.map(function (ph, i) {
-                    return '<figure class="pd-official' + (i === 0 ? " pd-official--lead" : "") + '"><img src="/' + esc(ph.file) + '" width="960" height="540" alt="' + esc(ph.alt || p.name) + '"></figure>';
+                    var wide = i === offPhotos.length - 1 && i % 2 === 1;
+                    return '<figure class="pd-official' + (i === 0 ? " pd-official--lead" : wide ? " pd-official--wide" : "") + '"><img src="/' + esc(ph.file) + '" width="960" height="540" alt="' + esc(ph.alt || p.name) + '"></figure>';
                   }).join("") + '</div><p class="pd-photo-credit">이미지 출처: ' + esc(off.site || "") + "</p>"
                 : '<figure class="pd-official"><img src="/posters/places/' + encodeURIComponent(p.id) + '.webp" width="480" height="270" alt="' + esc(p.name) + '"><figcaption class="pd-photo-credit">이미지 출처: ' + esc(off.site || "") + "</figcaption></figure>")
             : "";

@@ -925,7 +925,7 @@ function makePlacePage(place, css, updatedAt) {
   const officialPhotos = official && Array.isArray(official.photos) ? official.photos : [];
   let officialPhoto = "";
   if (official && official.poster && officialPhotos.length > 1) {
-    const shots = officialPhotos.map((photo, index) => `<figure class="pd-official${index === 0 ? " pd-official--lead" : ""}"><img src="/${escapeHtml(photo.file)}" width="960" height="540" alt="${escapeHtml(photo.alt || place.name)}" loading="lazy" decoding="async"></figure>`).join("");
+    const shots = officialPhotos.map((photo, index) => `<figure class="pd-official${index === 0 ? " pd-official--lead" : index === officialPhotos.length - 1 && index % 2 === 1 ? " pd-official--wide" : ""}"><img src="/${escapeHtml(photo.file)}" width="960" height="540" alt="${escapeHtml(photo.alt || place.name)}" loading="lazy" decoding="async"></figure>`).join("");
     officialPhoto = `<div class="pd-gallery">${shots}</div><p class="pd-photo-credit">이미지 출처: ${escapeHtml(official.site || "")}</p>`;
   } else if (official && official.poster) {
     officialPhoto = `<figure class="pd-official"><img src="/posters/places/${encodeURIComponent(place.id)}.webp" width="480" height="270" alt="${escapeHtml(place.name)}" loading="lazy" decoding="async"><figcaption class="pd-photo-credit">이미지 출처: ${escapeHtml(official.site || "")}</figcaption></figure>`;
