@@ -24,6 +24,8 @@ REPORT_EMAIL=help@example.com node build.js
 
 색인 여부는 `index-rule.js`만 결정합니다. `build.js`, `guides.js`, 브라우저 지도(`index.html` → `/index-rule.js`)가 이 모듈을 같이 씁니다. 장소 보강 원본은 `data/enrichment/places.json` 한 파일입니다. 키는 장소 ID입니다. 색인하려면 `petAccess`가 `allowed`이고 필수 칸 `indoorOutdoor`(실내/실외), `sizeLimit`(무게·크기 제한), `extraFee`(추가 요금), `checkedOn`(YYYY-MM-DD), `checkedSource`(확인 출처)가 채워져야 합니다. `restricted`·`unverified`·빈 `petAccess`는 색인하지 않습니다. 이름에 `국립공원`이 있는 장소는 값을 채워도 출입 제한입니다. 선택 칸 `leash`, `cat`, `petCount`, `cage`, `petMenu`, `largeDog`는 타일만 만들고 색인 조건에는 들어가지 않습니다. 다섯 필수 칸이 모두 있고, 값이 `미확인`·`확인 중`·`정보 없음`이 아니며, 보강 문장과 관광 개요를 합친 길이가 24자 이상일 때 그 페이지는 자동으로 `index`가 됩니다. 광고 단위는 같은 레코드를 `adsAllowed()`로 따로 판단합니다. `accessNotice()`가 있는 장소(국립공원 등)는 광고 단위를 넣지 않습니다. 나머지는 `noindex, follow`입니다. 사이트맵에는 색인 대상인 `/place/` URL만 넣습니다. `example: true`, `publish: false`, ID가 `EXAMPLE`으로 시작하는 행은 게시하지 않습니다. 저장소의 `EXAMPLE-DO-NOT-PUBLISH` 행은 그 예시이며 배포 폴더로 복사하지 않습니다. 필드 설명은 `data/enrichment/SCHEMA.md`에 있습니다. 광고 스크립트와 `ads.txt`는 그대로 둡니다. 모든 상세에는 `/contact.html?place=장소ID`로 가는 `정보 정정 요청` 링크가 있습니다. 가이드 본문이 그 장소를 링크하면 상세에 `관련 가이드`가 붙습니다.
 
+제휴·직접 확인한 장소는 `data/places_partNN.json`(base64 JSON)에 `source: "partner"` 행으로 넣고, 보강 파일에 동반 조건을 적습니다. 대표 사진은 `posters/places/장소ID.webp`에 두고 `posters/places/SOURCES.json`에 `url`(공식 주소)·`site`(표기 이름)·`poster`와 함께 등록합니다. 사진을 여러 장 쓰려면 같은 항목에 `photos` 배열(첫 장은 `posters/places/장소ID.webp`)을 넣습니다. 두 장 이상이면 상세와 앱 상세 화면에 갤러리로 나오고, 사진 캡션은 `site`를 씁니다. 장소 행에 `intro` 문단 배열을 넣으면 `매장 안내` 절이 상세와 앱 상세 화면에 붙습니다. 사진 파일은 실제 WebP여야 하며, 없으면 그 사진은 빼고 빌드합니다.
+
 인증키 환경변수 이름은 `TOURAPI_SERVICE_KEY`입니다. [한국관광공사_국문 관광정보 서비스_GW](https://www.data.go.kr/data/15101578/openapi.do)에서 활용신청을 하면 개발계정은 자동승인됩니다. 마이페이지의 인증키 중 디코딩된 일반 인증키를 넣습니다.
 
 ```sh
