@@ -1,3 +1,19 @@
+# PetMap — 댕냥이와 함께
+
+**Live: [petmap.kr](https://www.petmap.kr)**
+
+A nationwide map of pet-friendly places in South Korea, built and operated solo by an indie builder.
+
+- **1,389 verified pet-friendly places** — cafes, restaurants, stays, and parks — plus **280 24-hour animal hospitals**
+- Built from Korean public data (Korea Tourism Organization TourAPI, local government licensing data)
+- Per-place conditions checked and recorded: large-dog admission, indoor/outdoor seating, size limits, extra fees, leash rules
+- Static-site generation with a zero-dependency Node.js builder; per-place SEO pages, OG images, and sitemap generated at build time
+- Local businesses contact us directly to get listed and correct their details
+
+> 한국어 빌드 문서는 아래에 있습니다.
+
+---
+
 # 댕냥이와 함께
 
 기존 지도 화면과 문구를 유지하면서, 공유·검색 엔진용 장소별 정적 HTML을 생성합니다. 저장소의 장소 데이터는 `data/places_part00.json`부터 `places_part11.json`까지 base64로 인코딩된 JSON 배열로 나뉘어 있습니다. 빌더가 배열을 합친 뒤 페이지를 만듭니다.
